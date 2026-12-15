@@ -17,6 +17,7 @@ import { Brand } from "../components/brand";
 
 const WebGLBackdrop = dynamic(() => import("../components/cinematic/webgl-backdrop"), { ssr: false });
 const MotionOrchestrator = dynamic(() => import("../components/cinematic/motion-orchestrator"), { ssr: false });
+const FramerHighlights = dynamic(() => import("../components/cinematic/framer-highlights"), { ssr: false });
 
 const capabilities = [
   { title: "Workflow automation", body: "Trigger and observe autonomous background jobs with one-click requeue on failure.", icon: GitBranch, note: "01 / Orchestrate" },
@@ -65,6 +66,7 @@ export default function LandingPage() {
       <WebGLBackdrop />
       <div className="site-vignette" aria-hidden="true" />
       <MotionOrchestrator />
+      <FramerHighlights />
       <header className="site-header wrap">
         <Brand />
         <nav className="chapter-nav" aria-label="Main navigation">
@@ -73,7 +75,7 @@ export default function LandingPage() {
         </nav>
         <div className="header-actions">
           <Link href="/login" className="sign-in">Sign in</Link>
-          <Link href={destination} className="button button-small">
+          <Link href={destination} className="button button-small" data-magnetic="true">
             {session ? "Open console" : "Get started"}
             <ArrowRight size={16} />
           </Link>
@@ -87,7 +89,7 @@ export default function LandingPage() {
             <p className="hero-intro">Answer to no dashboard again.</p>
             <p className="hero-description">LifeFlow AI runs your document, task and notification workflows in the background — then hands you a cinematic console to watch it happen.</p>
             <div className="hero-actions">
-              <Link href={destination} className="button">
+              <Link href={destination} className="button" data-magnetic="true">
                 {session ? "Open your console" : "Create your access ID"}
                 <ArrowRight size={18} />
               </Link>
@@ -191,7 +193,7 @@ export default function LandingPage() {
             <p className="eyebrow">Ready to initialize?</p>
             <h2>Your console is<br /><em>one access ID away.</em></h2>
             <p>Create an account, verify your inbox, and the operations hub opens immediately.</p>
-            <Link href={destination} className="button button-light">{session ? "Enter console" : "Create account"} <ArrowRight size={18} /></Link>
+            <Link href={destination} className="button button-light" data-magnetic="true">{session ? "Enter console" : "Create account"} <ArrowRight size={18} /></Link>
           </div>
           <div className="closing-word" aria-hidden="true">LifeFlow</div>
         </section>
