@@ -1,208 +1,209 @@
-'use client';
+﻿"use client";
 
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { motion } from 'framer-motion';
-import { Activity, ArrowRight, FileText, LayoutDashboard, MailCheck, ShieldCheck, Sparkles, Zap } from 'lucide-react';
-import { Button } from '../components/ui/button';
+import dynamic from "next/dynamic";
+import Link from "next/link";
 import {
-  HolographicText,
-  AnimatedCard,
-  HolographicPanel,
-  ParticleButton,
-  ScanningLine,
-  TypingEffect,
-} from '../components/cinematic';
-import { useSession } from '../lib/use-session';
+  ArrowDown,
+  ArrowRight,
+  Check,
+  FileText,
+  GitBranch,
+  Radio,
+  ShieldCheck,
+} from "lucide-react";
+import { useEffect, useRef } from "react";
+import { useSession } from "../lib/use-session";
+import { Brand } from "../components/brand";
 
-const steps = [
-  {
-    step: '01',
-    title: 'Request access',
-    body: 'Provision a new operator identity with an email and access code. No credit card, no sales call.',
-    icon: Zap,
-  },
-  {
-    step: '02',
-    title: 'Verify transmission',
-    body: 'Confirm your inbox. The verification link arms your identity and opens the encrypted channel.',
-    icon: MailCheck,
-  },
-  {
-    step: '03',
-    title: 'Enter the console',
-    body: 'Sign in and land in the cinematic operations hub: live metrics, job matrix, audit trail and templates.',
-    icon: ShieldCheck,
-  },
-] as const;
+const WebGLBackdrop = dynamic(() => import("../components/cinematic/webgl-backdrop"), { ssr: false });
+const MotionOrchestrator = dynamic(() => import("../components/cinematic/motion-orchestrator"), { ssr: false });
 
 const capabilities = [
-  { title: 'Workflow automation', body: 'Trigger and observe autonomous background jobs with one-click requeue on failure.', icon: Zap },
-  { title: 'Document intelligence', body: 'AI extraction pipelines that turn raw uploads into structured, queryable records.', icon: FileText },
-  { title: 'Live telemetry', body: 'Auto-refreshing metrics on users, documents, tasks and AI token economy.', icon: Activity },
-  { title: 'Audited by default', body: 'Every privileged action lands in a chronological, tamper-evident audit trail.', icon: ShieldCheck },
-] as const;
-
-function fadeUp(delay: number) {
-  return { initial: { opacity: 0, y: 24 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true }, transition: { duration: 0.7, delay } };
-}
+  { title: "Workflow automation", body: "Trigger and observe autonomous background jobs with one-click requeue on failure.", icon: GitBranch, note: "01 / Orchestrate" },
+  { title: "Document intelligence", body: "AI extraction pipelines that turn raw uploads into structured, queryable records.", icon: FileText, note: "02 / Understand" },
+  { title: "Live telemetry", body: "Auto-refreshing metrics on users, documents, tasks and AI token economy.", icon: Radio, note: "03 / Observe" },
+  { title: "Audited by default", body: "Every privileged action lands in a chronological, tamper-evident audit trail.", icon: ShieldCheck, note: "04 / Trace" },
+];
+const process = [
+  { number: "01", title: "Capture", description: "Raw documents become structured records.", icon: FileText },
+  { number: "02", title: "Orchestrate", description: "Background jobs carry the work forward.", icon: GitBranch },
+  { number: "03", title: "Observe", description: "Metrics and an audit trail keep it visible.", icon: Radio },
+];
 
 export default function LandingPage() {
-  const router = useRouter();
   const { session } = useSession();
+  const story = useRef<HTMLElement>(null);
 
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 900px) and (prefers-reduced-motion: no-preference)");
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const element = story.current;
+      if (!element) return;
+      const progress = media.matches
+        ? Math.max(0, Math.min(1, -element.getBoundingClientRect().top / (element.offsetHeight - window.innerHeight)))
+        : 1;
+      element.style.setProperty("--progress", String(progress));
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    media.addEventListener("change", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      media.removeEventListener("change", schedule);
+    };
+  }, []);
+
+  const destination = session ? "/console" : "/signup";
   return (
-    <div className="min-h-screen">
-      <header className="flex items-center justify-between px-6 lg:px-12 py-6 backdrop-blur-xl bg-black/20 border-b border-purple-500/20 sticky top-0 z-20">
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 shadow-[0_0_30px_rgba(168,85,247,0.6)]">
-            <Sparkles size={22} className="text-white" />
-          </div>
-          <div>
-            <HolographicText text="LifeFlow AI" className="text-lg" />
-            <p className="text-[10px] text-cyan-400 tracking-[0.3em]">AUTOMATION PLATFORM</p>
-          </div>
-        </div>
-        <nav className="flex items-center gap-3" aria-label="Account">
-          {session ? (
-            <Button onClick={() => router.push('/console')}>
-              ENTER CONSOLE <ArrowRight size={16} />
-            </Button>
-          ) : (
-            <>
-              <Button asChild variant="ghost" size="sm"><Link href="/login">SIGN IN</Link></Button>
-              <Button asChild size="sm"><Link href="/signup">CREATE ACCOUNT</Link></Button>
-            </>
-          )}
+    <div className="site">
+      <WebGLBackdrop />
+      <div className="site-vignette" aria-hidden="true" />
+      <MotionOrchestrator />
+      <header className="site-header wrap">
+        <Brand />
+        <nav className="chapter-nav" aria-label="Main navigation">
+          <a href="#workflow">The workflow</a>
+          <a href="#capabilities">Capabilities</a>
         </nav>
+        <div className="header-actions">
+          <Link href="/login" className="sign-in">Sign in</Link>
+          <Link href={destination} className="button button-small">
+            {session ? "Open console" : "Get started"}
+            <ArrowRight size={16} />
+          </Link>
+        </div>
       </header>
-
-      <section className="relative px-6 lg:px-12 pt-20 pb-24 max-w-6xl mx-auto text-center">
-        <ScanningLine />
-        <motion.p {...fadeUp(0)} className="text-xs uppercase tracking-[0.3em] text-purple-300 mb-6">
-          Operations console for autonomous work
-        </motion.p>
-        <motion.div {...fadeUp(0.1)}>
-          <HolographicText text="LifeFlow AI" className="text-5xl lg:text-7xl mb-6" />
-        </motion.div>
-        <motion.div {...fadeUp(0.2)} className="max-w-2xl mx-auto">
-          <TypingEffect
-            text="Automate the busywork. Observe everything. Answer to no dashboard again."
-            className="text-xl lg:text-2xl font-bold bg-gradient-to-r from-white via-cyan-200 to-purple-200 bg-clip-text text-transparent"
-            speed={35}
-          />
-          <p className="text-slate-300 mt-6 leading-relaxed">
-            LifeFlow AI runs your document, task and notification workflows in the background — then hands
-            you a cinematic console to watch it happen. Provision an access ID and step inside.
-          </p>
-        </motion.div>
-        <motion.div {...fadeUp(0.3)} className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-10">
-          {session ? (
-            <ParticleButton onClick={() => router.push('/console')}>
-              OPEN YOUR CONSOLE <ArrowRight size={18} />
-            </ParticleButton>
-          ) : (
-            <ParticleButton onClick={() => router.push('/signup')}>
-              CREATE YOUR ACCESS ID <ArrowRight size={18} />
-            </ParticleButton>
-          )}
-          <Button asChild variant="outline" size="lg"><Link href="/login">I ALREADY HAVE ACCESS</Link></Button>
-        </motion.div>
-        <motion.div {...fadeUp(0.4)} className="flex items-center justify-center gap-6 mt-10 text-xs text-slate-500 flex-wrap">
-          <span className="flex items-center gap-2"><ShieldCheck size={14} className="text-cyan-400" /> Zero-trust authentication</span>
-          <span className="flex items-center gap-2"><Activity size={14} className="text-cyan-400" /> Live operational telemetry</span>
-          <span className="flex items-center gap-2"><LayoutDashboard size={14} className="text-cyan-400" /> Full audit trail</span>
-        </motion.div>
-      </section>
-
-      <section className="px-6 lg:px-12 py-20 max-w-6xl mx-auto" aria-labelledby="onboarding-heading">
-        <motion.div {...fadeUp(0)} className="text-center mb-12">
-          <p className="text-xs uppercase tracking-widest text-cyan-400 mb-3">Onboarding</p>
-          <h2 id="onboarding-heading" className="text-white text-3xl lg:text-4xl font-bold bg-gradient-to-r from-white via-cyan-200 to-purple-200 bg-clip-text text-transparent">
-            Three steps to the console
-          </h2>
-          <p className="text-slate-400 mt-4 max-w-xl mx-auto">
-            From zero to a live operations hub in about a minute. Start before you ever sign in.
-          </p>
-        </motion.div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {steps.map((item, idx) => (
-            <motion.div key={item.step} {...fadeUp(idx * 0.15)}>
-              <HolographicPanel className="h-full">
-                <div className="flex items-center justify-between mb-4">
-                  <span className="text-5xl font-bold bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent">{item.step}</span>
-                  <item.icon size={26} className="text-cyan-400" />
-                </div>
-                <h3 className="text-white text-lg font-semibold mb-2">{item.title}</h3>
-                <p className="text-slate-400 text-sm leading-relaxed">{item.body}</p>
-              </HolographicPanel>
-            </motion.div>
-          ))}
-        </div>
-        <motion.div {...fadeUp(0.3)} className="text-center mt-10">
-          <Button asChild size="lg"><Link href="/signup">START STEP ONE <ArrowRight size={16} /></Link></Button>
-        </motion.div>
-      </section>
-
-      <section className="px-6 lg:px-12 py-20 max-w-6xl mx-auto" aria-labelledby="capabilities-heading">
-        <motion.div {...fadeUp(0)} className="mb-12">
-          <p className="text-xs uppercase tracking-widest text-cyan-400 mb-3">Capabilities</p>
-          <h2 id="capabilities-heading" className="text-white text-3xl lg:text-4xl font-bold bg-gradient-to-r from-white via-cyan-200 to-purple-200 bg-clip-text text-transparent">
-            What the console commands
-          </h2>
-        </motion.div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {capabilities.map((item, idx) => (
-            <motion.div key={item.title} {...fadeUp(idx * 0.1)}>
-              <AnimatedCard className="p-6 h-full" hover={false}>
-                <div className="flex items-start gap-4">
-                  <div className="p-3 rounded-xl bg-gradient-to-br from-purple-600/40 to-indigo-600/40 border border-purple-400/40">
-                    <item.icon size={22} className="text-purple-200" />
-                  </div>
-                  <div>
-                    <h3 className="text-white font-semibold mb-1">{item.title}</h3>
-                    <p className="text-slate-400 text-sm leading-relaxed">{item.body}</p>
-                  </div>
-                </div>
-              </AnimatedCard>
-            </motion.div>
-          ))}
-        </div>
-      </section>
-
-      <section className="px-6 lg:px-12 py-20 max-w-4xl mx-auto text-center">
-        <motion.div {...fadeUp(0)}>
-          <HolographicPanel>
-            <p className="text-xs uppercase tracking-widest text-purple-300 mb-3">Ready to initialize?</p>
-            <h2 className="text-white text-2xl lg:text-3xl font-bold bg-gradient-to-r from-white via-cyan-200 to-purple-200 bg-clip-text text-transparent mb-4">
-              Your console is one access ID away
-            </h2>
-            <p className="text-slate-400 mb-8 max-w-lg mx-auto">
-              Create an account, verify your inbox, and the operations hub opens immediately. Lost a code? Recovery takes seconds.
-            </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              {session ? (
-                <ParticleButton onClick={() => router.push('/console')}>
-                  ENTER CONSOLE <ArrowRight size={18} />
-                </ParticleButton>
-              ) : (
-                <ParticleButton onClick={() => router.push('/signup')}>
-                  CREATE ACCOUNT <ArrowRight size={18} />
-                </ParticleButton>
-              )}
-              <Button asChild variant="outline" size="lg"><Link href="/forgot-password">RECOVER ACCESS</Link></Button>
+      <main id="main">
+        <section className="hero wrap" aria-labelledby="hero-title">
+          <div className="hero-copy">
+            <p className="eyebrow"><span className="status-dot" /> Operations console for autonomous work</p>
+            <h1 id="hero-title">Automate the<br />busywork.<br /><em>Observe everything.</em></h1>
+            <p className="hero-intro">Answer to no dashboard again.</p>
+            <p className="hero-description">LifeFlow AI runs your document, task and notification workflows in the background — then hands you a cinematic console to watch it happen.</p>
+            <div className="hero-actions">
+              <Link href={destination} className="button">
+                {session ? "Open your console" : "Create your access ID"}
+                <ArrowRight size={18} />
+              </Link>
+              <a className="text-link" href="#workflow">Follow the flow <ArrowDown size={16} /></a>
             </div>
-          </HolographicPanel>
-        </motion.div>
-      </section>
+            <div className="hero-footnote">
+              <span>Documents.</span><span>Tasks.</span><span>Notifications.</span><strong>One clear picture.</strong>
+            </div>
+          </div>
+          <div className="flow-plate" aria-label="Illustration of a document moving through a LifeFlow workflow">
+            <div className="plate-heading"><span>LifeFlow / Process study</span><span>Fig. 01</span></div>
+            <div className="orbit orbit-one" />
+            <div className="orbit orbit-two" />
+            <svg className="flow-thread" viewBox="0 0 500 590" fill="none" aria-hidden="true">
+              <path d="M135 100C410 80 425 230 252 290S55 460 364 492" stroke="currentColor" strokeWidth="1.5" />
+              <path d="M135 100C410 80 425 230 252 290S55 460 364 492" stroke="currentColor" strokeWidth="12" opacity=".06" />
+            </svg>
+            <div className="paper-slip slip-input">
+              <span className="slip-index">01 / Input</span>
+              <FileText size={26} strokeWidth={1.3} />
+              <strong>A document arrives.</strong>
+              <span>Raw upload → structured record</span>
+              <div className="paper-lines"><i /><i /><i /></div>
+            </div>
+            <div className="flow-seal"><GitBranch size={32} strokeWidth={1.2} /><span>LifeFlow</span></div>
+            <div className="paper-slip slip-output">
+              <span className="slip-index">02 / Outcome</span>
+              <div className="slip-result"><span className="check-stamp"><Check size={22} /></span><strong>The work moves forward.</strong></div>
+              <span>Extract. Organize. Notify.</span>
+              <div className="slip-rule" />
+              <small>Every step leaves a trace.</small>
+            </div>
+            <div className="plate-caption"><span className="status-dot" /> An illustrated workflow, not live data</div>
+          </div>
+        </section>
 
-      <footer className="px-6 lg:px-12 py-8 border-t border-purple-500/20 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 max-w-6xl mx-auto">
-        <p>LifeFlow AI - Cinematic operations console</p>
-        <div className="flex items-center gap-5">
-          <Link href="/login" className="hover:text-cyan-300 transition-colors">Sign in</Link>
-          <Link href="/signup" className="hover:text-cyan-300 transition-colors">Create account</Link>
-          <Link href="/forgot-password" className="hover:text-cyan-300 transition-colors">Recover access</Link>
+        <div className="principles wrap">
+          <span>A quieter way to run operations.</span>
+          <span><ShieldCheck size={17} /> Zero-trust authentication</span>
+          <span><Radio size={17} /> Live operational telemetry</span>
+          <span><GitBranch size={17} /> Full audit trail</span>
         </div>
+
+        <section className="workflow-story" id="workflow" ref={story} aria-labelledby="workflow-title">
+          <div className="story-stage wrap">
+            <div className="story-copy">
+              <p className="eyebrow">01 / The workflow</p>
+              <h2 id="workflow-title">From scattered work<br />to a <em>single thread.</em></h2>
+              <p>Document intelligence, workflow automation and live telemetry. Connected in one operations console.</p>
+              <a href="#capabilities" className="text-link">Explore the capabilities <ArrowRight size={17} /></a>
+              <span className="story-note">Scroll to connect the process <ArrowDown size={15} /></span>
+            </div>
+            <div className="story-diagram">
+              <div className="diagram-label"><span>One workflow. End to end.</span><span>01—03</span></div>
+              <div className="diagram-track"><span /></div>
+              {process.map(({ number, title, description, icon: Icon }) => (
+                <div className={`process-row process-${number}`} key={number}>
+                  <span className="process-number">{number}</span>
+                  <Icon size={23} strokeWidth={1.3} />
+                  <div><h3>{title}</h3><p>{description}</p></div>
+                  <Check className="process-check" size={18} />
+                </div>
+              ))}
+              <p className="diagram-caption">A connected process, with room for human oversight.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="capabilities" className="capabilities wrap" aria-labelledby="capabilities-title">
+          <div className="section-heading">
+            <p className="eyebrow">02 / Capabilities</p>
+            <h2 id="capabilities-title">The details handled.<br /><em>The bigger picture, yours.</em></h2>
+          </div>
+          <div className="capability-grid">
+            {capabilities.map(({ title, body, icon: Icon, note }) => (
+              <article className="capability" key={title}>
+                <p className="eyebrow">{note}</p>
+                <Icon size={30} strokeWidth={1.2} />
+                <h3>{title}</h3>
+                <p>{body}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="onboarding wrap" aria-labelledby="onboarding-title">
+          <div>
+            <p className="eyebrow">03 / Getting started</p>
+            <h2 id="onboarding-title">Three steps<br /><em>to the console.</em></h2>
+            <Link className="text-link" href={destination}>Start step one <ArrowRight size={18} /></Link>
+          </div>
+          <ol className="steps">
+            <li><span>01</span><div><h3>Request access</h3><p>Provision a new operator identity with an email and access code. No credit card, no sales call.</p></div></li>
+            <li><span>02</span><div><h3>Verify transmission</h3><p>Confirm your inbox. The verification link arms your identity and opens the encrypted channel.</p></div></li>
+            <li><span>03</span><div><h3>Enter the console</h3><p>Sign in and land in the cinematic operations hub: live metrics, job matrix, audit trail and templates.</p></div></li>
+          </ol>
+        </section>
+
+        <section className="closing">
+          <div className="wrap closing-inner">
+            <p className="eyebrow">Ready to initialize?</p>
+            <h2>Your console is<br /><em>one access ID away.</em></h2>
+            <p>Create an account, verify your inbox, and the operations hub opens immediately.</p>
+            <Link href={destination} className="button button-light">{session ? "Enter console" : "Create account"} <ArrowRight size={18} /></Link>
+          </div>
+          <div className="closing-word" aria-hidden="true">LifeFlow</div>
+        </section>
+      </main>
+      <footer className="site-footer wrap">
+        <Brand />
+        <p>LifeFlow AI — Operations, in order.</p>
+        <nav aria-label="Footer">
+          <Link href="/login">Sign in</Link>
+          <Link href="/signup">Create account</Link>
+          <Link href="/forgot-password">Recover access</Link>
+        </nav>
       </footer>
     </div>
   );

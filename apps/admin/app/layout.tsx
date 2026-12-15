@@ -1,10 +1,10 @@
-import type { Metadata } from 'next';
-import './globals.css';
-import StarField from '../components/cinematic/starfield';
+﻿import type { Metadata } from "next";
+import "./globals.css";
 
 export const metadata: Metadata = {
-  title: 'LifeFlow AI - Automation Operations Console',
-  description: 'Onboarding and cinematic operations console for LifeFlow AI',
+  title: "LifeFlow AI - Automation Operations Console",
+  description:
+    "Automate the busywork. Observe everything. Document, task and notification workflows in one clear operations console.",
 };
 
 export default function RootLayout({
@@ -14,11 +14,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="h-full">
-      <body className="min-h-screen bg-[#050510] text-white antialiased relative overflow-x-hidden">
-        <StarField />
-        <div className="relative z-10 min-h-screen">
-          {children}
-        </div>
+      <body className="min-h-screen antialiased">
+        <a href="#main" className="skip-link">
+          Skip to content
+        </a>
+        <div className="relative z-10 min-h-screen">{children}</div>
       </body>
     </html>
   );

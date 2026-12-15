@@ -1,4 +1,4 @@
-export { default as StarField } from './starfield';
+﻿export { default as StarField } from './starfield';
 export { default as HolographicText } from './holographic-text';
 export { default as AnimatedCard } from './animated-card';
 export { default as ParticleButton } from './particle-button';
@@ -8,3 +8,5 @@ export { default as CountUp } from './count-up';
 export { default as FloatingOrbs } from './floating-orbs';
 export { default as HolographicPanel } from './holographic-panel';
 export { default as AnimatedStat } from './animated-stat';
+export { default as WebGLBackdrop } from './webgl-backdrop';
+export { default as MotionOrchestrator } from './motion-orchestrator';
