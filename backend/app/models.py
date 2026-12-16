@@ -50,6 +50,15 @@ class Preference(Owned, Base):
     consent: Mapped[dict] = mapped_column(JSON, default=dict)
 
 
+class Credential(Owned, Base):
+    __tablename__ = "auth_credentials"
+    __table_args__ = (UniqueConstraint("owner_id"), UniqueConstraint("email"))
+    email: Mapped[str] = mapped_column(String(320), index=True)
+    password_hash: Mapped[str] = mapped_column(String(255))
+    reset_token_hash: Mapped[str | None] = mapped_column(String(128))
+    reset_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
 class Household(Owned, Base):
     __tablename__ = "households"
     name: Mapped[str] = mapped_column(String(100))

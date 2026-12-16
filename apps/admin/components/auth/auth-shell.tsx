@@ -1,11 +1,15 @@
-'use client';
+"use client";
 
-import type { ReactNode } from 'react';
-import Link from 'next/link';
-import { ArrowLeft, Sparkles } from 'lucide-react';
-import { AnimatedCard, HolographicText, ScanningLine, TypingEffect } from '../cinematic';
+import { useEffect, useState, type ReactNode } from "react";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import { GeistMono, GeistSans, instrumentSerif } from "../../app/fonts";
+import { Brand } from "../brand";
+import { ManilaClock } from "../atlas/ManilaClock";
+import { PlateCanvas } from "../atlas/PlateCanvas";
+import { loadFonts, setFonts } from "../atlas/painter";
 
-export const inputClass = 'w-full px-4 py-3 rounded-xl bg-black/40 backdrop-blur-xl border border-purple-500/40 text-white placeholder-slate-500 focus:border-cyan-400 focus:shadow-[0_0_20px_rgba(34,211,238,0.5)] transition-all duration-300';
+export const inputClass = "field";
 
 interface AuthShellProps {
   eyebrow: string;
@@ -16,32 +20,111 @@ interface AuthShellProps {
   footer?: ReactNode;
 }
 
-export function AuthShell({ eyebrow, headline, subline, description, children, footer }: AuthShellProps) {
+export function AuthShell({
+  eyebrow,
+  headline,
+  description,
+  children,
+  footer,
+}: AuthShellProps) {
+  const [fontReady, setFontReady] = useState(0);
+
+  useEffect(() => {
+    setFonts({
+      serif: instrumentSerif.style.fontFamily,
+      sans: GeistSans.style.fontFamily,
+      mono: GeistMono.style.fontFamily,
+    });
+    void loadFonts().then(() => setFontReady((v) => v + 1));
+  }, []);
+
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-12">
-      <AnimatedCard className="w-full max-w-md p-8">
-        <ScanningLine />
-        <Link href="/" className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-slate-400 hover:text-cyan-300 transition-colors mb-6">
-          <ArrowLeft size={14} />
-          Back to overview
-        </Link>
-        <div className="flex items-center gap-3 mb-6">
-          <div className="p-2 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 shadow-[0_0_30px_rgba(168,85,247,0.6)]">
-            <Sparkles size={24} className="text-white" />
+    <main className="auth-layout" id="main">
+      <aside className="auth-aside">
+        <div className="flex items-center justify-between gap-4">
+          <Brand />
+          <ManilaClock withDot />
+        </div>
+
+        <div className="auth-editorial">
+          <p className="eyebrow">01 — Operations desk</p>
+          <h2>
+            Make room
+            <br />
+            for what
+            <br />
+            <em>comes next.</em>
+          </h2>
+          <p>
+            Documents, reviewable tasks and persistent reminders — traced end to end without invented obligations.
+          </p>
+
+          <div className="flex items-center gap-3 pt-2" aria-hidden="true">
+            <div className="w-16">
+              <PlateCanvas
+                project={0}
+                plate={0}
+                width={160}
+                fontReady={fontReady}
+                label="Capture plate"
+              />
+            </div>
+            <div className="w-16">
+              <PlateCanvas
+                project={4}
+                plate={1}
+                width={160}
+                fontReady={fontReady}
+                label="Orchestrate plate"
+              />
+            </div>
+            <div className="w-16">
+              <PlateCanvas
+                project={2}
+                plate={2}
+                width={160}
+                fontReady={fontReady}
+                label="Observe plate"
+              />
+            </div>
           </div>
-          <HolographicText text="LifeFlow AI" className="text-2xl" />
         </div>
-        <div className="mb-8">
-          <p className="text-xs uppercase tracking-widest text-purple-300 mb-3">{eyebrow}</p>
-          {subline
-            ? <TypingEffect text={headline} className="text-2xl font-bold bg-gradient-to-r from-white via-cyan-200 to-purple-200 bg-clip-text text-transparent" speed={60} />
-            : <h1 className="text-2xl font-bold bg-gradient-to-r from-white via-cyan-200 to-purple-200 bg-clip-text text-transparent">{headline}</h1>}
-          <p className="text-slate-300 mt-4 leading-relaxed">{description}</p>
+
+        <div className="auth-aside-meta atlas-label">
+          <span>LifeFlow AI — Manila</span>
+          <span>Capture · Review · Trace</span>
         </div>
-        {children}
-        <p className="text-xs text-slate-500 mt-6 text-center">Encrypted channel - Zero-trust architecture - Audited access</p>
-        {footer && <div className="mt-4 text-center text-sm text-slate-400">{footer}</div>}
-      </AnimatedCard>
-    </div>
+      </aside>
+
+      <section className="auth-content">
+        <div className="auth-top-bar">
+          <Link href="/" className="dialog-bar-btn dialog-bar-back">
+            <ArrowLeft size={14} aria-hidden="true" />
+            <span>Back to the atlas</span>
+          </Link>
+          <span className="atlas-label atlas-muted">Operator access</span>
+        </div>
+
+        <div className="auth-form">
+          <p className="eyebrow">{eyebrow}</p>
+          <h1>{headline}</h1>
+          <p className="auth-description">{description}</p>
+          {children}
+          <p className="auth-assurance atlas-label atlas-muted">
+            Encrypted channel · Audited access
+          </p>
+          {footer && <div className="auth-footer">{footer}</div>}
+          <noscript>
+            <p className="editorial-alert mt-4">
+              Enable JavaScript to securely submit this form.
+            </p>
+          </noscript>
+        </div>
+
+        <p className="atlas-label atlas-muted">
+          Set in Instrument Serif and Geist · © 2026 LifeFlow AI
+        </p>
+      </section>
+    </main>
   );
 }

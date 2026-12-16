@@ -1,10 +1,11 @@
 ﻿import type { Metadata } from "next";
+import { GeistMono, GeistSans, instrumentSerif } from "./fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "LifeFlow AI - Automation Operations Console",
+  title: "LifeFlow AI — Life admin, automated, Manila",
   description:
-    "Automate the busywork. Observe everything. Document, task and notification workflows in one clear operations console.",
+    "LifeFlow AI, built in Manila: an atlas of sixteen everyday workflows turning documents and obligations into reviewable tasks, persistent reminders and traceable history.",
 };
 
 export default function RootLayout({
@@ -13,12 +14,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full">
-      <body className="min-h-screen antialiased">
+    <html
+      lang="en"
+      className={`${instrumentSerif.variable} ${GeistSans.variable} ${GeistMono.variable}`}
+    >
+      <body className="antialiased">
         <a href="#main" className="skip-link">
           Skip to content
         </a>
-        <div className="relative z-10 min-h-screen">{children}</div>
+        {children}
       </body>
     </html>
   );

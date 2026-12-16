@@ -43,6 +43,7 @@ def execute_deletion(db, user_id):
         m.Entitlement,
         m.Audit,
         m.Preference,
+        m.Credential,
         m.Idempotency,
         m.Embedding,
         m.Usage,

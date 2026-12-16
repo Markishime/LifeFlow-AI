@@ -24,3 +24,6 @@ test-results/
 .vercel/
 
 .vercel
+
+.playwright-cli/
+output/playwright/
